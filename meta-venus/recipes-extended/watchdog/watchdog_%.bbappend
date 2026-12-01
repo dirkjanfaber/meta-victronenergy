@@ -15,6 +15,7 @@ SRC_URI += "\
     file://0001-Use-MemAvailable-instead-of-MemFree.patch \
     file://0002-add-test-prescaler-to-run-test-less-often.patch \
     file://0003-memory-hardcode-the-pagesize-to-4k.patch \
+    file://0004-memory-don-t-count-buffers-and-cache-twice.patch \
 "
 
 INITSCRIPT_PACKAGES = "${PN}"

@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Dirk-Jan Faber <dfaber@victronenergy.com>
+Date: Tue, 1 Dec 2026 10:22:05 +0000
+Subject: [PATCH] memory: don't count buffers and cache twice
+
+Patch 0001 reads MemAvailable instead of MemFree, but buffers and
+cache were still added to it. MemAvailable already includes the part
+of them that can be freed, so free memory was overestimated by about
+150 MB and min-memory could not trigger.
+
+Upstream-Status: Inappropriate [Venus specific]
+---
+ src/memory.c | 15 ++-------------
+ 1 file changed, 2 insertions(+), 13 deletions(-)
+
+diff --git a/src/memory.c b/src/memory.c
+index 0c79c62..342cc99 100644
+--- a/src/memory.c
++++ b/src/memory.c
+@@ -31,8 +31,6 @@
+ #define FREEMEM		"MemAvailable:"
+ #define FREESWAP	"SwapFree:"
+ #define TOTALSWAP	"SwapTotal:"
+-#define USED_BUFFER	"Buffers:"
+-#define USED_CACHE	"Cached:"
+ 
+ /*
+  * NOTE: linux reports the memory sizes in kB, this make the page size
+@@ -114,7 +112,7 @@ int open_memcheck(void)
+ int check_memory(void)
+ {
+ 	char buf[2048];
+-	long free, freemem, freeswap, used_buffer, used_cache, totalswap, used;
++	long free, freeswap, totalswap, used;
+ 	int n;
+ 	int ret = ENOERR;
+ 
+@@ -139,19 +137,10 @@ int check_memory(void)
+ 	buf[n] = 0;
+ 
+ 	/* we only care about integer values */
+-	freemem  = read_svalue(buf, FREEMEM);
++	free     = read_svalue(buf, FREEMEM);
+ 	freeswap = read_svalue(buf, FREESWAP);
+ 	totalswap = read_svalue(buf, TOTALSWAP);
+-	used_buffer = read_svalue(buf, USED_BUFFER);
+-	used_cache  = read_svalue(buf, USED_CACHE);
+ 
+-	/*
+-	 * Compute "free memnory" from what is reported as free, the buffers and
+-	 * cache use. When pressed, the kernel will free up buffers & cache for
+-	 * other use, but as a result if this measure of "free" gets below a few
+-	 * tens of MB then the machine is going to be pretty sick.
+-	 */
+-	free = freemem + used_buffer + used_cache;
+ 	used = totalswap - freeswap;
+ 
+ 	if (verbose && logtick && ticker == 1) {
