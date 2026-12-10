@@ -10,7 +10,7 @@ SRC_URI = " \
 "
 
 # Careful! When updating the version, also npm-shrinkwrap.json must be updated
-SRC_URI[sha256sum] = "9ba88e98296fbc370a22be9cd3fa44d6543c9afaccc04c375d3e5c98e838a107"
+SRC_URI[sha256sum] = "c58632874d462e48befb5b748d4400765e8bd7ad32199510e82de1ac34978089"
 
 S = "${UNPACKDIR}/npm"
 
